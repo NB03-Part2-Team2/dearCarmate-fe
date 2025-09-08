@@ -35,10 +35,18 @@ const ContractsBoard = ({ keyword, searchBy }: ContractsBoardProps) => {
 
   const { carInspection, priceNegotiation, contractDraft, contractFailed, contractSuccessful } = contractsData
 
+  // 안전한 기본값 설정
+  const defaultGroupType = { totalItemCount: 0, data: [] }
+  const safeCarInspection = carInspection || defaultGroupType
+  const safePriceNegotiation = priceNegotiation || defaultGroupType
+  const safeContractDraft = contractDraft || defaultGroupType
+  const safeContractFailed = contractFailed || defaultGroupType
+  const safeContractSuccessful = contractSuccessful || defaultGroupType
+
   // 통계 계산
-  const totalInProgress = carInspection.totalItemCount + priceNegotiation.totalItemCount + contractDraft.totalItemCount
-  const totalContracts = totalInProgress + contractSuccessful.totalItemCount + contractFailed.totalItemCount
-  const successRate = totalContracts > 0 ? Math.round((contractSuccessful.totalItemCount / (contractSuccessful.totalItemCount + contractFailed.totalItemCount)) * 100) : 0
+  const totalInProgress = safeCarInspection.totalItemCount + safePriceNegotiation.totalItemCount + safeContractDraft.totalItemCount
+  const totalContracts = totalInProgress + safeContractSuccessful.totalItemCount + safeContractFailed.totalItemCount
+  const successRate = totalContracts > 0 ? Math.round((safeContractSuccessful.totalItemCount / (safeContractSuccessful.totalItemCount + safeContractFailed.totalItemCount)) * 100) : 0
 
   // 오늘 마감 계약 수 (임시 데이터)
   const todayDeadline = Math.floor(totalInProgress * 0.2) // 전체의 20% 정도가 오늘 마감이라고 가정
@@ -132,31 +140,31 @@ const ContractsBoard = ({ keyword, searchBy }: ContractsBoardProps) => {
           <div className={cx('boardContent')}>
             <BoardGroup
               status={ContractStatus.carInspection}
-              cards={carInspection.data}
-              totalItemCount={carInspection.totalItemCount}
+              cards={safeCarInspection.data}
+              totalItemCount={safeCarInspection.totalItemCount}
             />
             <BoardGroup
               status={ContractStatus.priceNegotiation}
-              cards={priceNegotiation.data}
-              totalItemCount={priceNegotiation.totalItemCount}
+              cards={safePriceNegotiation.data}
+              totalItemCount={safePriceNegotiation.totalItemCount}
             />
             <BoardGroup
               status={ContractStatus.contractDraft}
-              cards={contractDraft.data}
-              totalItemCount={contractDraft.totalItemCount}
+              cards={safeContractDraft.data}
+              totalItemCount={safeContractDraft.totalItemCount}
             />
             <div className={cx('collabsibleGroupWrapper')}>
               <CollabsibleBoardGroup
                 status={ContractStatus.contractSuccessful}
-                cards={contractSuccessful.data}
-                totalItemCount={contractSuccessful.totalItemCount}
+                cards={safeContractSuccessful.data}
+                totalItemCount={safeContractSuccessful.totalItemCount}
               />
             </div>
             <div className={cx('collabsibleGroupWrapper')}>
               <CollabsibleBoardGroup
                 status={ContractStatus.contractFailed}
-                cards={contractFailed.data}
-                totalItemCount={contractFailed.totalItemCount}
+                cards={safeContractFailed.data}
+                totalItemCount={safeContractFailed.totalItemCount}
               />
             </div>
           </div>
